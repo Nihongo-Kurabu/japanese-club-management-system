@@ -462,7 +462,14 @@ export default function HomeSections({
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
 
-            {UPCOMING_EVENTS.slice(0, 2).map((event) => (
+            {UPCOMING_EVENTS.slice(0, 2).map((event) => {
+              const isRecruitment =
+                event.category === 'CLUB RECRUITMENT';
+              const whatsappLink = event.socialLinks?.find(
+                (link) => link.label === 'Join WhatsApp Group'
+              )?.url;
+
+              return (
 
               <div
                 key={event.id}
@@ -474,15 +481,27 @@ export default function HomeSections({
                   <img
                     src={event.image}
                     alt={event.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    className={`w-full h-full ${
+                      isRecruitment
+                        ? 'object-contain bg-[#fff7f9]'
+                        : 'object-cover group-hover:scale-105'
+                    } transition-transform duration-700`}
                     loading="lazy"
                   />
 
-                  <div className="absolute inset-0 bg-gradient-to-t sm:bg-gradient-to-r from-transparent to-[#171C2B]/80" />
+                  <div
+                    className={`absolute inset-0 ${
+                      isRecruitment
+                        ? 'bg-transparent'
+                        : 'bg-gradient-to-t sm:bg-gradient-to-r from-transparent to-[#171C2B]/80'
+                    }`}
+                  />
 
-                  <span className="absolute top-3 left-3 text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-[#E63946] text-white">
-                    {event.category}
-                  </span>
+                  {!isRecruitment && (
+                    <span className="absolute top-3 left-3 text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-[#E63946] text-white">
+                      {event.category}
+                    </span>
+                  )}
 
                 </div>
 
@@ -493,6 +512,12 @@ export default function HomeSections({
                     <span className="text-xs font-serif text-[#7652D6] font-medium block mb-1">
                       {event.japaneseTitle}
                     </span>
+
+                    {isRecruitment && (
+                      <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-1 rounded bg-[#E63946]/15 text-[#E63946] inline-block mb-2">
+                        {event.category}
+                      </span>
+                    )}
 
                     <h3 className="text-xl font-bold text-white group-hover:text-[#53D8F0] transition-colors leading-snug">
                       {event.title}
@@ -518,26 +543,54 @@ export default function HomeSections({
 
                   </div>
 
-                  <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between">
-
-                    <span className="text-xs font-mono text-white/60">
-                      {event.registeredCount}/{event.capacity} registered
-                    </span>
-
-                    <button
-                      onClick={() => onSelectEvent(event)}
-                      className="px-4 py-2 rounded-lg bg-[#E63946] hover:bg-[#E63946]/90 text-white text-xs font-semibold tracking-wider transition-colors shadow-md shadow-[#E63946]/30"
-                    >
-                      REGISTER SEAT (席予約)
-                    </button>
-
-                  </div>
+                  {isRecruitment && event.registrationUrl && whatsappLink ? (
+                    <div className="mt-6 pt-4 border-t border-white/10 space-y-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <a
+                          href={event.registrationUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center justify-center px-3 py-2 rounded-lg bg-[#E63946] hover:bg-[#E63946]/90 text-white text-xs font-semibold tracking-wider transition-colors shadow-md shadow-[#E63946]/30"
+                        >
+                          APPLY NOW (応募する)
+                        </a>
+                        <a
+                          href={whatsappLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center justify-center px-3 py-2 rounded-lg bg-[#53D8F0]/10 hover:bg-[#53D8F0]/20 border border-[#53D8F0]/30 text-[#53D8F0] text-xs font-semibold tracking-wider transition-colors"
+                        >
+                          JOIN WHATSAPP GROUP
+                        </a>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onSelectEvent(event)}
+                        className="w-full text-xs text-[#A6ADBD] hover:text-white transition-colors"
+                      >
+                        View recruitment details
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between">
+                      <span className="text-xs font-mono text-white/60">
+                        {event.registeredCount}/{event.capacity} registered
+                      </span>
+                      <button
+                        onClick={() => onSelectEvent(event)}
+                        className="px-4 py-2 rounded-lg bg-[#E63946] hover:bg-[#E63946]/90 text-white text-xs font-semibold tracking-wider transition-colors shadow-md shadow-[#E63946]/30"
+                      >
+                        REGISTER SEAT (席予約)
+                      </button>
+                    </div>
+                  )}
 
                 </div>
 
               </div>
 
-            ))}
+              );
+            })}
 
           </div>
         </div>

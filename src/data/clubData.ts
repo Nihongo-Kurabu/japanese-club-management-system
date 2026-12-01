@@ -33,7 +33,7 @@ export interface ClubEvent {
   id: string;
   title: string;
   japaneseTitle: string;
-  category: 'Cultural' | 'Anime & Media' | 'Language' | 'Workshop';
+  category: 'Cultural' | 'Anime & Media' | 'Language' | 'Workshop' | 'CLUB RECRUITMENT';
   date: string;
   time: string;
   venue: string;
@@ -394,6 +394,49 @@ export const LEADERSHIP_TEAM: TeamMember[] = [
 
 export const UPCOMING_EVENTS: ClubEvent[] = [
   {
+    id: 'japanese-club-recruitment-2026',
+    title: 'Japanese Club Recruitment 2026',
+    japaneseTitle: '日本語クラブ メンバー募集',
+    category: 'CLUB RECRUITMENT',
+    date: 'Wednesday, December 2, 2026',
+    time: '2:00 PM – 4:00 PM',
+    venue: 'Ground Floor, AV Hall, D Block, CMRIT',
+    image: '/images/japanese-club-recruitment-2026.png',
+    description:
+      'こんにちは、みなさん！ The Japanese Club of CMRIT is welcoming enthusiastic students to become part of our growing community. Explore Japanese language, culture, anime, J-Pop and more! Join our Core Team or become a General Member. No prior Japanese knowledge is required. Enthusiasm, creativity and willingness to learn are what matter!',
+    highlights: [
+      'Core Team: Take up responsibilities.',
+      'Core Team: Lead initiatives.',
+      'Core Team: Help shape the future of the club.',
+      'General Membership: Participate in club activities.',
+      'General Membership: Attend events and workshops.',
+      'General Membership: Connect with like-minded people.',
+      'Important Note: No prior Japanese knowledge is required.',
+      'Important Note: Students can apply for Core Team, General Membership or both.',
+      'Important Note: Applicants must join the Hiring WhatsApp Group after submitting the application.'
+    ],
+    capacity: 0,
+    registeredCount: 0,
+    registrationUrl: 'https://forms.gle/ZqoYVgzXZp7EgwkC7',
+    socialLinks: [
+      {
+        label: 'Join WhatsApp Group',
+        url: 'https://chat.whatsapp.com/JeSN4X3tKMoHOgLenRiXo7'
+      },
+      {
+        label: 'Follow us on Instagram',
+        url: 'https://www.instagram.com/japaneseclub_cmrit/'
+      },
+      {
+        label: 'Connect on LinkedIn',
+        url: 'https://www.linkedin.com/company/japanese-club-cmrit/'
+      }
+    ]
+  },
+];
+
+export const PAST_EVENTS: ClubEvent[] = [
+  {
     id: 'nihon-no-connect-2026',
     title: 'Nihon no Connect: Death Note',
     japaneseTitle: '日本とのつながり',
@@ -413,55 +456,8 @@ export const UPCOMING_EVENTS: ClubEvent[] = [
     ],
     capacity: 0,
     registeredCount: 0,
-    registrationUrl: 'https://forms.gle/FMsdV9cmC1w8uPrS6',
-    socialLinks: [
-      {
-        label: 'Join our WhatsApp group',
-        url: 'https://chat.whatsapp.com/DtGSkzezAF7JTDeceSWWLK?s=qt&p=a&iam=2'
-      },
-      {
-        label: 'Follow us on Instagram',
-        url: 'https://www.instagram.com/japaneseclub_cmrit/'
-      },
-      {
-        label: 'Connect on LinkedIn',
-        url: 'https://www.linkedin.com/company/japanese-club-cmrit/posts/?feedView=all'
-      }
-    ]
-  },
-];
-
-export const PAST_EVENTS: ClubEvent[] = [
-  {
-    id: 'bunkasai-2025',
-    title: 'Annual Bunkasai: Japanese Cultural Fair 2025',
-    japaneseTitle: '文化祭 2025',
-    category: 'Cultural',
-    date: 'November 15, 2025',
-    time: '11:00 AM – 7:00 PM',
-    venue: 'University Student Union',
-    image: 'https://images.unsplash.com/photo-1528164344705-475426879c0d?auto=format&fit=crop&w=1200&q=80',
-    description: 'Our flagship annual festival welcoming over 800 students for authentic cultural exhibitions, Maid & Butler café, cosplay runway, and manga art gallery.',
-    highlights: ['800+ attendees across 8 colleges', '24 cultural stalls', 'Cosplay contest with celebrity judges'],
-    capacity: 800,
-    registeredCount: 800,
     isPast: true
   },
-  {
-    id: 'ramen-making-workshop',
-    title: 'Washoku Alchemy: Handmade Ramen & Gyoza',
-    japaneseTitle: '和食体験・手打ちラーメン',
-    category: 'Workshop',
-    date: 'October 12, 2025',
-    time: '3:00 PM – 6:30 PM',
-    venue: 'Culinary Arts Lab',
-    image: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=1200&q=80',
-    description: 'Hands-on culinary session preparing authentic slow-simmered dashi broth, tare, handmade noodles, and delicate pan-fried pork and vegetable gyoza.',
-    highlights: ['Broth chemistry and umami balancing', 'Noodle stretching workshop', 'Communal feast'],
-    capacity: 35,
-    registeredCount: 35,
-    isPast: true
-  }
 ];
 
 export const CULTURAL_TOPICS: CulturalTopic[] = [

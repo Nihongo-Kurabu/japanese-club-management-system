@@ -360,12 +360,13 @@ export default function EventsSection({
     normalizeEvent(event, 'static')
   );
 
+  const staticEvents = [...staticUpcomingEvents, ...staticPastEvents];
   const apiEventIds = new Set(events.map(getEventKey));
-  const additionalStaticEvents = staticUpcomingEvents.filter(
+  const additionalStaticEvents = staticEvents.filter(
     (event) => !apiEventIds.has(getEventKey(event))
   );
   const allEvents: DisplayEvent[] = eventsError
-    ? [...staticUpcomingEvents, ...staticPastEvents]
+    ? staticEvents
     : [...events, ...additionalStaticEvents];
 
   const displayedEvents = allEvents.filter((event) => {
@@ -517,6 +518,11 @@ export default function EventsSection({
               const past = isPastEvent(event);
               const full = isEventFull(event);
               const preview = event.source === 'static';
+              const isRecruitment =
+                event.category === 'CLUB RECRUITMENT';
+              const whatsappLink = event.socialLinks?.find(
+                (link) => link.label === 'Join WhatsApp Group'
+              )?.url;
 
               return (
                 <article
@@ -524,12 +530,22 @@ export default function EventsSection({
                   className="group rounded-3xl bg-[#171C2B] border border-white/10 overflow-hidden shadow-2xl hover:border-[#E63946]/40 transition-all duration-300 flex flex-col justify-between"
                 >
                   <div>
-                    <div className="h-64 relative overflow-hidden bg-[#111522]">
+                    <div
+                      className={`h-64 relative overflow-hidden ${
+                        isRecruitment
+                          ? 'sm:h-80 bg-[#fff7f9]'
+                          : 'bg-[#111522]'
+                      }`}
+                    >
                       {event.image ? (
                         <img
                           src={event.image}
                           alt={event.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                          className={`w-full h-full ${
+                            isRecruitment
+                              ? 'object-contain'
+                              : 'object-cover group-hover:scale-105'
+                          } transition-transform duration-700`}
                           loading="lazy"
                         />
                       ) : (
@@ -538,27 +554,35 @@ export default function EventsSection({
                         </div>
                       )}
 
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#171C2B] via-transparent to-transparent opacity-80" />
+                      <div
+                        className={`absolute inset-0 ${
+                          isRecruitment
+                            ? 'bg-transparent'
+                            : 'bg-gradient-to-t from-[#171C2B] via-transparent to-transparent opacity-80'
+                        }`}
+                      />
 
-                      <div className="absolute top-4 left-4 flex flex-wrap items-center gap-2">
-                        <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded bg-[#E63946] text-white font-semibold">
-                          {event.category}
-                        </span>
-
-                        {past && (
-                          <span className="text-[10px] font-mono uppercase px-2.5 py-1 rounded bg-black/60 text-white backdrop-blur-md">
-                            Concluded
+                      {!isRecruitment && (
+                        <div className="absolute top-4 left-4 flex flex-wrap items-center gap-2">
+                          <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded bg-[#E63946] text-white font-semibold">
+                            {event.category}
                           </span>
-                        )}
 
-                        {preview && !past && (
-                          <span className="text-[10px] font-mono uppercase px-2.5 py-1 rounded bg-amber-600/80 text-white">
-                            Preview
-                          </span>
-                        )}
-                      </div>
+                          {past && (
+                            <span className="text-[10px] font-mono uppercase px-2.5 py-1 rounded bg-black/60 text-white backdrop-blur-md">
+                              Concluded
+                            </span>
+                          )}
 
-                      {event.japaneseTitle && (
+                          {preview && !past && (
+                            <span className="text-[10px] font-mono uppercase px-2.5 py-1 rounded bg-amber-600/80 text-white">
+                              Preview
+                            </span>
+                          )}
+                        </div>
+                      )}
+
+                      {event.japaneseTitle && !isRecruitment && (
                         <span className="absolute bottom-3 right-4 font-serif text-sm text-[#F5EBDD] px-2 py-0.5 rounded bg-black/60 backdrop-blur-md">
                           {event.japaneseTitle}
                         </span>
@@ -566,6 +590,11 @@ export default function EventsSection({
                     </div>
 
                     <div className="p-6 sm:p-8">
+                      {isRecruitment && (
+                        <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded bg-[#E63946]/15 text-[#E63946] font-semibold">
+                          {event.category}
+                        </span>
+                      )}
                       <h3 className="text-2xl font-bold text-white group-hover:text-[#53D8F0] transition-colors leading-snug">
                         {event.title}
                       </h3>
@@ -583,14 +612,16 @@ export default function EventsSection({
                           <span>{event.venue}</span>
                         </div>
 
-                        <div className="flex items-center gap-2.5 font-mono">
-                          <Users className="w-4 h-4 text-[#7652D6] flex-shrink-0" />
-                          <span className="font-semibold text-white">
-                            {event.capacity > 0
-                              ? `${event.registeredCount} / ${event.capacity} seats confirmed`
-                              : `${event.registeredCount} registered`}
-                          </span>
-                        </div>
+                        {!past && !isRecruitment && (
+                          <div className="flex items-center gap-2.5 font-mono">
+                            <Users className="w-4 h-4 text-[#7652D6] flex-shrink-0" />
+                            <span className="font-semibold text-white">
+                              {event.capacity > 0
+                                ? `${event.registeredCount} / ${event.capacity} seats confirmed`
+                                : `${event.registeredCount} registered`}
+                            </span>
+                          </div>
+                        )}
                       </div>
 
                       <p className="mt-4 text-xs sm:text-sm text-[#A6ADBD] leading-relaxed line-clamp-3">
@@ -614,28 +645,61 @@ export default function EventsSection({
                   </div>
 
                   <div className="p-6 sm:p-8 pt-0">
-                    <button
-                      type="button"
-                      onClick={() => openEventModal(event)}
-                      className={`w-full py-3.5 rounded-xl text-xs sm:text-sm font-semibold tracking-wider uppercase transition-all flex items-center justify-center gap-2 shadow-lg ${
-                        past || preview
-                          ? 'bg-white/5 hover:bg-white/10 text-white/70 border border-white/10'
-                          : full
-                            ? 'bg-amber-600/30 text-amber-200 border border-amber-600/40'
-                            : 'bg-[#E63946] hover:bg-[#d62839] text-white shadow-[#E63946]/30 hover:scale-[1.01]'
-                      }`}
-                    >
-                      <Ticket className="w-4 h-4" />
-                      <span>
-                        {past
-                          ? 'VIEW EVENT ARCHIVE (記録を見る)'
-                          : preview
-                            ? 'VIEW EVENT DETAILS'
+                    {isRecruitment &&
+                    !past &&
+                    event.registrationUrl &&
+                    whatsappLink ? (
+                      <div className="space-y-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <a
+                            href={event.registrationUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="w-full py-3 rounded-xl text-xs sm:text-sm font-semibold tracking-wider text-center bg-[#E63946] hover:bg-[#d62839] text-white transition-colors shadow-lg shadow-[#E63946]/30"
+                          >
+                            APPLY NOW (応募する)
+                          </a>
+                          <a
+                            href={whatsappLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="w-full py-3 rounded-xl text-xs sm:text-sm font-semibold tracking-wider text-center bg-[#53D8F0]/10 hover:bg-[#53D8F0]/20 border border-[#53D8F0]/30 text-[#53D8F0] transition-colors"
+                          >
+                            JOIN WHATSAPP GROUP
+                          </a>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => openEventModal(event)}
+                          className="w-full py-2 text-xs text-[#A6ADBD] hover:text-white transition-colors"
+                        >
+                          VIEW EVENT DETAILS
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => openEventModal(event)}
+                        className={`w-full py-3.5 rounded-xl text-xs sm:text-sm font-semibold tracking-wider uppercase transition-all flex items-center justify-center gap-2 shadow-lg ${
+                          past || preview
+                            ? 'bg-white/5 hover:bg-white/10 text-white/70 border border-white/10'
                             : full
-                              ? 'EVENT FULL (満席)'
-                              : 'RESERVE SEAT (参加予約)'}
-                      </span>
-                    </button>
+                              ? 'bg-amber-600/30 text-amber-200 border border-amber-600/40'
+                              : 'bg-[#E63946] hover:bg-[#d62839] text-white shadow-[#E63946]/30 hover:scale-[1.01]'
+                        }`}
+                      >
+                        <Ticket className="w-4 h-4" />
+                        <span>
+                          {past
+                            ? 'VIEW EVENT ARCHIVE (記録を見る)'
+                            : preview
+                              ? 'VIEW EVENT DETAILS'
+                              : full
+                                ? 'EVENT FULL (満席)'
+                                : 'RESERVE SEAT (参加予約)'}
+                        </span>
+                      </button>
+                    )}
                   </div>
                 </article>
               );
@@ -664,7 +728,11 @@ export default function EventsSection({
                 <img
                   src={activeEvent.image}
                   alt={activeEvent.title}
-                  className="w-full h-full object-cover"
+                  className={`w-full h-full ${
+                    activeEvent.category === 'CLUB RECRUITMENT'
+                      ? 'object-contain bg-[#fff7f9]'
+                      : 'object-cover'
+                  }`}
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center">
@@ -672,7 +740,13 @@ export default function EventsSection({
                 </div>
               )}
 
-              <div className="absolute inset-0 bg-gradient-to-t from-[#171C2B] via-transparent to-transparent" />
+              <div
+                className={`absolute inset-0 ${
+                  activeEvent.category === 'CLUB RECRUITMENT'
+                    ? 'bg-transparent'
+                    : 'bg-gradient-to-t from-[#171C2B] via-transparent to-transparent'
+                }`}
+              />
 
               <button
                 type="button"
@@ -684,24 +758,40 @@ export default function EventsSection({
                 <X className="w-5 h-5" />
               </button>
 
-              <div className="absolute bottom-4 left-6 right-6">
-                {activeEvent.japaneseTitle && (
-                  <span className="text-xs font-serif text-[#E63946] font-bold">
-                    {activeEvent.japaneseTitle}
-                  </span>
-                )}
+              {activeEvent.category !== 'CLUB RECRUITMENT' && (
+                <div className="absolute bottom-4 left-6 right-6">
+                  {activeEvent.japaneseTitle && (
+                    <span className="text-xs font-serif text-[#E63946] font-bold">
+                      {activeEvent.japaneseTitle}
+                    </span>
+                  )}
 
-                <h2
-                  id="event-modal-title"
-                  className="text-xl sm:text-2xl font-bold text-white"
-                >
-                  {activeEvent.title}
-                </h2>
-              </div>
+                  <h2
+                    id="event-modal-title"
+                    className="text-xl sm:text-2xl font-bold text-white"
+                  >
+                    {activeEvent.title}
+                  </h2>
+                </div>
+              )}
             </div>
 
             {/* Modal body */}
             <div className="p-6 sm:p-8 overflow-y-auto space-y-6">
+              {activeEvent.category === 'CLUB RECRUITMENT' && (
+                <div>
+                  <span className="text-xs font-serif text-[#E63946] font-bold">
+                    {activeEvent.japaneseTitle}
+                  </span>
+                  <h2
+                    id="event-modal-title"
+                    className="text-xl sm:text-2xl font-bold text-white"
+                  >
+                    {activeEvent.title}
+                  </h2>
+                </div>
+              )}
+
               <div className="grid grid-cols-2 gap-3 text-xs bg-white/5 p-4 rounded-xl border border-white/5">
                 <div>
                   <span className="text-[#A6ADBD] block">
@@ -765,7 +855,7 @@ export default function EventsSection({
                         key={link.url}
                         href={link.url}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                         className="px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-xs text-[#53D8F0] hover:bg-white/10 hover:underline"
                       >
                         {link.label}
@@ -778,7 +868,40 @@ export default function EventsSection({
               {/* Registration */}
               {!activeEventPast && (
                 <div className="pt-4 border-t border-white/10">
-                  {registrationSuccess ? (
+                  {activeEvent.category === 'CLUB RECRUITMENT' ? (
+                    <div className="p-5 rounded-2xl bg-[#E63946]/10 border border-[#E63946]/30 space-y-4">
+                      <p className="text-xs sm:text-sm text-[#F5EBDD]">
+                        Apply for the Core Team, General Membership or both.
+                        After submitting your application, join the Hiring
+                        WhatsApp Group.
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {activeEvent.registrationUrl && (
+                          <a
+                            href={activeEvent.registrationUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center justify-center px-4 py-3 rounded-xl bg-[#E63946] hover:bg-[#d62839] text-white text-xs font-bold tracking-wider transition-colors shadow-lg shadow-[#E63946]/30"
+                          >
+                            APPLY NOW (応募する)
+                          </a>
+                        )}
+                        {activeEvent.socialLinks
+                          ?.filter((link) => link.label === 'Join WhatsApp Group')
+                          .map((link) => (
+                            <a
+                              key={link.url}
+                              href={link.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center justify-center px-4 py-3 rounded-xl bg-[#53D8F0]/10 hover:bg-[#53D8F0]/20 border border-[#53D8F0]/30 text-[#53D8F0] text-xs font-bold tracking-wider transition-colors"
+                            >
+                              JOIN WHATSAPP GROUP
+                            </a>
+                          ))}
+                      </div>
+                    </div>
+                  ) : registrationSuccess ? (
                     <div className="p-6 rounded-2xl bg-[#E63946]/10 border border-[#E63946]/40 text-center animate-fade-in space-y-4">
                       <div className="w-12 h-12 rounded-full bg-[#E63946] text-white flex items-center justify-center mx-auto shadow-lg shadow-[#E63946]/40">
                         <CheckCircle className="w-6 h-6" />
@@ -890,7 +1013,7 @@ export default function EventsSection({
                       <a
                         href={activeEvent.registrationUrl}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                         className="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-[#E63946] hover:bg-[#d62839] text-white text-xs font-bold uppercase tracking-wider transition-colors shadow-lg shadow-[#E63946]/30"
                       >
                         Register for the Event
